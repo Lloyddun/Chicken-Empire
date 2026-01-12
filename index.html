@@ -624,7 +624,7 @@
 
         // Collect eggs before updating state
         const now = Date.now();
-        const diff = (now - userData.lastCollection) / 100;
+        const diff = (now - userData.lastCollection) / 1000;
         let totalProdPerSec = 0;
         CHICKEN_TYPES.forEach(c => totalProdPerSec += ((userData.inventory[c.id] || 0) * c.prod) / 3600);
         let currentEggs = Math.min(userData.warehouseCapacity, userData.eggsStored + (totalProdPerSec * diff));
@@ -654,7 +654,7 @@
 
     window.sellEggs = async () => {
         const now = Date.now();
-        const diff = (now - userData.lastCollection) / 100;
+        const diff = (now - userData.lastCollection) / 1000;
         let totalProdPerSec = 0;
         CHICKEN_TYPES.forEach(c => totalProdPerSec += ((userData.inventory[c.id] || 0) * c.prod) / 3600);
         let currentEggs = Math.min(userData.warehouseCapacity, userData.eggsStored + (totalProdPerSec * diff));
@@ -662,8 +662,8 @@
         if (currentEggs < 200) return notify("Vente impossible", "Le minimum de vente est de 200 œufs.", "error");
 
         // 100 œufs = 5 Argent + 5 Or
-        const silverGained = (currentEggs / 100) * 5;
-        const goldGained = (currentEggs / 100) * 5;
+        const silverGained = (currentEggs / 1000) * 5;
+        const goldGained = (currentEggs / 1000) * 5;
 
         await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
             silver: userData.silver + silverGained,
@@ -811,4 +811,5 @@
 
 </script>
 </body>
+
 </html>
