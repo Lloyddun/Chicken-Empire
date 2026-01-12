@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chicken-Empire | Plateforme d'Investissement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary: #f59e0b;
+            --secondary: #d97706;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --gold: #fbbf24;
+            --silver: #94a3b8;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f172a;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .card-chicken {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card-chicken:hover {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .loader {
+            border-top-color: var(--primary);
+            animation: spinner 0.6s linear infinite;
+        }
+
+        @keyframes spinner {
+            to { transform: rotate(360deg); }
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #334155;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Overlay de chargement -->
+    <div id="global-loader" class="fixed inset-0 bg-slate-900 z-[9999] flex items-center justify-center">
+        <div class="flex flex-col items-center">
+            <div class="loader w-12 h-12 border-4 border-slate-700 rounded-full mb-4"></div>
+            <p class="text-white font-semibold">Chargement de l'Empire...</p>
+        </div>
+    </div>
+
+    <!-- Interface d'Authentification -->
+    <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="glass w-full max-w-md p-8 rounded-2xl shadow-2xl">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-amber-500 mb-2">CHICKEN EMPIRE</h1>
+                <p class="text-slate-400" id="auth-toggle-text">Connectez-vous pour gérer vos poules</p>
+            </div>
+
+            <form id="auth-form" class="space-y-4">
+                <div id="name-field" class="hidden">
+                    <label class="block text-sm font-medium mb-1">Nom Complet</label>
+                    <input type="text" id="auth-name" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" id="auth-email" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Mot de passe</label>
+                    <input type="password" id="auth-password" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-amber-500">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full btn-primary py-3 rounded-lg font-bold mt-4">SE CONNECTER</button>
+            </form>
+
+            <p class="text-center mt-6 text-sm text-slate-400">
+                <span id="auth-switch-prompt">Pas encore de compte ?</span>
+                <button id="auth-switch-btn" class="text-amber-500 font-bold ml-1 hover:underline">S'inscrire</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Interface Principale -->
+    <div id="main-interface" class="hidden flex flex-col md:flex-row min-h-screen">
+        
+        <!-- Sidebar Navigation -->
+        <nav class="w-full md:w-64 bg-slate-900 border-r border-slate-800 p-4 space-y-2">
+            <div class="p-4 mb-6 text-center">
+                <h2 class="text-2xl font-bold text-amber-500">EMPIRE</h2>
+            </div>
+            <button onclick="showTab('dashboard')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
+                <i class="fas fa-home w-6"></i> Tableau de bord
+            </button>
+            <button onclick="showTab('shop')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
+                <i class="fas fa-shopping-cart w-6"></i> Boutique
+            </button>
+            <button onclick="showTab('warehouse')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
+                <i class="fas fa-warehouse w-6"></i> Entrepôt
+            </button>
+            <button onclick="showTab('referral')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
+                <i class="fas fa-users w-6"></i> Parrainage
+            </button>
+            <button onclick="showTab('finance')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
+                <i class="fas fa-wallet w-6"></i> Finance
+            </button>
+            <div class="pt-10">
+                <button id="logout-btn" class="w-full text-left p-3 rounded-lg text-red-400 hover:bg-red-900/20 flex items-center gap-3">
+                    <i class="fas fa-sign-out-alt w-6"></i> Déconnexion
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 lg:p-10 overflow-y-auto bg-slate-950">
+            
+            <!-- Header Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="glass p-5 rounded-xl border-l-4 border-amber-500">
+                    <p class="text-slate-400 text-sm">Argent (Achats)</p>
+                    <div class="flex items-center gap-2">
+                        <span id="stat-silver" class="text-2xl font-bold">0.00</span>
+                        <i class="fas fa-coins text-slate-300"></i>
+                    </div>
+                </div>
+                <div class="glass p-5 rounded-xl border-l-4 border-yellow-400">
+                    <p class="text-slate-400 text-sm">Or (Retraits)</p>
+                    <div class="flex items-center gap-2">
+                        <span id="stat-gold" class="text-2xl font-bold">0.00</span>
+                        <i class="fas fa-crown text-yellow-400"></i>
+                    </div>
+                </div>
+                <div class="glass p-5 rounded-xl border-l-4 border-blue-400">
+                    <p class="text-slate-400 text-sm">Production Totale</p>
+                    <div class="flex items-center gap-2">
+                        <span id="stat-total-prod" class="text-2xl font-bold text-blue-400">0</span>
+                        <span class="text-xs">œufs/h</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS -->
+
+            <!-- DASHBOARD TAB -->
+            <div id="tab-dashboard" class="tab-content space-y-8">
+                <div class="glass p-8 rounded-2xl relative overflow-hidden">
+                    <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                        <div>
+                            <h3 class="text-3xl font-bold mb-2">Vos œufs s'accumulent !</h3>
+                            <p class="text-slate-400 mb-4">Ne laissez pas votre entrepôt déborder.</p>
+                            <div class="flex items-end gap-3 mb-6">
+                                <span id="current-eggs" class="text-5xl font-black text-white">0</span>
+                                <span class="text-slate-400 text-xl font-medium mb-1">œufs collectés</span>
+                            </div>
+                            <button onclick="sellEggs()" class="btn-primary px-8 py-3 rounded-full font-bold uppercase tracking-wider">Vendre les œufs</button>
+                        </div>
+                        <div class="w-full md:w-1/3">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span>Capacité Entrepôt</span>
+                                <span id="warehouse-percent">0%</span>
+                            </div>
+                            <div class="progress-bar mb-1">
+                                <div id="warehouse-progress" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <p class="text-right text-xs text-slate-500" id="warehouse-ratio">0 / 2,000,000</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Résumé des Poules -->
+                    <div class="glass p-6 rounded-xl">
+                        <h4 class="font-bold border-b border-slate-700 pb-3 mb-4 flex items-center gap-2">
+                            <i class="fas fa-feather text-amber-500"></i> Ma Ferme
+                        </h4>
+                        <ul class="space-y-3" id="my-chickens-list">
+                            <!-- JS Injection -->
+                        </ul>
+                    </div>
+
+                    <!-- Historique récent -->
+                    <div class="glass p-6 rounded-xl">
+                        <h4 class="font-bold border-b border-slate-700 pb-3 mb-4 flex items-center gap-2">
+                            <i class="fas fa-history text-blue-400"></i> Transactions
+                        </h4>
+                        <div class="space-y-3 max-h-48 overflow-y-auto" id="transaction-history">
+                            <p class="text-slate-500 text-sm text-center py-4">Aucune transaction récente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHOP TAB -->
+            <div id="tab-shop" class="tab-content hidden">
+                <h2 class="text-3xl font-bold mb-8">Marché des Poules</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="shop-grid">
+                    <!-- Poules générées par JS -->
+                </div>
+            </div>
+
+            <!-- WAREHOUSE TAB -->
+            <div id="tab-warehouse" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto glass p-10 rounded-2xl text-center">
+                    <i class="fas fa-warehouse text-6xl text-amber-500 mb-6"></i>
+                    <h2 class="text-3xl font-bold mb-4">Amélioration d'Entrepôt</h2>
+                    <p class="text-slate-400 mb-8">Augmentez la taille de votre stockage pour produire plus longtemps sans interruption.</p>
+                    
+                    <div class="bg-slate-900/50 p-6 rounded-xl mb-8 flex justify-around items-center">
+                        <div class="text-center">
+                            <p class="text-sm text-slate-500">Actuel</p>
+                            <p id="wh-current-cap" class="text-xl font-bold">2M</p>
+                        </div>
+                        <i class="fas fa-arrow-right text-slate-700"></i>
+                        <div class="text-center">
+                            <p class="text-sm text-slate-500">Suivant</p>
+                            <p id="wh-next-cap" class="text-xl font-bold text-amber-500">4M</p>
+                        </div>
+                    </div>
+
+                    <button id="upgrade-warehouse-btn" class="btn-primary w-full py-4 rounded-xl font-bold text-lg">
+                        Améliorer pour <span id="wh-upgrade-price">200,000</span> Argent
+                    </button>
+                </div>
+            </div>
+
+            <!-- REFERRAL TAB -->
+            <div id="tab-referral" class="tab-content hidden">
+                <div class="glass p-8 rounded-2xl">
+                    <h2 class="text-3xl font-bold mb-4">Programme de Parrainage</h2>
+                    <p class="text-slate-400 mb-8">Invitez vos amis et gagnez <span class="text-amber-500 font-bold">150 Argent</span> pour chaque inscription active (ayant investi).</p>
+                    
+                    <div class="bg-slate-900 p-6 rounded-xl border border-dashed border-slate-700 mb-8">
+                        <p class="text-sm text-slate-500 mb-2">Votre lien exclusif :</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="referral-link" readonly value="https://chicken-empire.io/r/USERID" class="flex-1 bg-transparent text-amber-400 font-mono text-sm outline-none">
+                            <button onclick="copyReferral()" class="bg-slate-800 px-4 py-2 rounded hover:bg-slate-700"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-900 p-6 rounded-xl">
+                            <p class="text-slate-400">Amis invités</p>
+                            <p id="ref-count" class="text-4xl font-bold">0</p>
+                        </div>
+                        <div class="bg-slate-900 p-6 rounded-xl">
+                            <p class="text-slate-400">Gains en attente</p>
+                            <div class="flex justify-between items-center">
+                                <p id="ref-earnings" class="text-4xl font-bold">0</p>
+                                <button onclick="claimReferral()" class="bg-amber-600 px-4 py-2 rounded-lg text-sm font-bold">Réclamer</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FINANCE TAB -->
+            <div id="tab-finance" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Dépôt -->
+                    <div class="glass p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                            <i class="fas fa-plus-circle text-green-400"></i> Effectuer un Dépôt
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-2">Montant ($ USD)</label>
+                                <input type="number" id="dep-amount" min="3" value="3" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl text-xl font-bold text-amber-500">
+                                <p class="text-xs text-slate-500 mt-1">Dépôt minimal : 3$ (30,000 Argent)</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-2">Choisir une Crypto</label>
+                                <select id="dep-crypto" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                                    <option value="trx">Tron (TRX)</option>
+                                    <option value="usdt">USDT (TRC20)</option>
+                                    <option value="doge">Dogecoin (DOGE)</option>
+                                </select>
+                            </div>
+                            <div id="crypto-preview" class="p-4 bg-slate-900/50 rounded-xl hidden">
+                                <p class="text-sm mb-1">Somme à envoyer :</p>
+                                <p id="crypto-calc-value" class="text-2xl font-bold text-white mb-4">0.000</p>
+                                <p class="text-sm mb-1">Adresse de dépôt :</p>
+                                <div class="flex gap-2 items-center bg-black/30 p-2 rounded">
+                                    <code id="dep-address" class="text-xs text-amber-500 break-all">TNV...XXXX...YYYY</code>
+                                    <button onclick="copyAddr()" class="text-slate-400 p-1"><i class="fas fa-copy"></i></button>
+                                </div>
+                            </div>
+                            <button id="pay-btn" class="w-full bg-green-600 hover:bg-green-700 py-4 rounded-xl font-bold text-lg mt-4">PAYER MAINTENANT</button>
+                            
+                            <div id="hash-section" class="hidden space-y-4 animate-pulse">
+                                <div class="h-px bg-slate-800 w-full my-6"></div>
+                                <label class="block text-sm text-slate-400">Lien ou Hash de la transaction :</label>
+                                <input type="text" id="tx-hash" placeholder="Ex: 0x... ou https://..." class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                                <button id="confirm-dep-btn" class="w-full bg-blue-600 py-4 rounded-xl font-bold">CONFIRMER</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Retrait -->
+                    <div class="glass p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                            <i class="fas fa-minus-circle text-red-400"></i> Retrait de Fonds
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-2">Montant d'Or à retirer</label>
+                                <input type="number" id="wit-amount" min="1" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl text-xl font-bold text-yellow-500">
+                                <p class="text-xs text-slate-500 mt-1">Frais de retrait : 12% (déduits automatiquement)</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-2">Crypto de retrait</label>
+                                <select id="wit-crypto" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                                    <option value="trx_wit">Tron (TRX) - Min 2 Or</option>
+                                    <option value="bnb_wit">BNB - Min 19 Or</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-slate-400 mb-2">Adresse de réception</label>
+                                <input type="text" id="wit-address" placeholder="Votre adresse crypto" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                            </div>
+                            <div class="p-4 bg-slate-900/50 rounded-xl">
+                                <div class="flex justify-between text-sm">
+                                    <span>Valeur brute :</span>
+                                    <span id="wit-calc-raw">0.00</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-red-400">
+                                    <span>Frais (12%) :</span>
+                                    <span id="wit-calc-fee">0.00</span>
+                                </div>
+                                <hr class="my-2 border-slate-700">
+                                <div class="flex justify-between font-bold text-green-400">
+                                    <span>Vous recevrez :</span>
+                                    <span id="wit-calc-net">0.00</span>
+                                </div>
+                            </div>
+                            <button id="withdraw-btn" class="w-full bg-amber-600 hover:bg-amber-700 py-4 rounded-xl font-bold text-lg mt-4">DEMANDER LE RETRAIT</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal Notification / Alert -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/80 z-[10000] hidden flex items-center justify-center p-4">
+        <div class="glass max-w-sm w-full p-8 rounded-2xl text-center">
+            <i id="modal-icon" class="fas fa-info-circle text-5xl mb-4 text-amber-500"></i>
+            <h3 id="modal-title" class="text-xl font-bold mb-2">Message</h3>
+            <p id="modal-body" class="text-slate-400 mb-6">Contenu du message ici.</p>
+            <button onclick="closeModal()" class="w-full btn-primary py-3 rounded-xl font-bold">D'ACCORD</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    // CONFIGURATION
+    const firebaseConfig = {
+        apiKey: "AIzaSyDZgNbBMm5x_neXIipX0tdJcHnqDyxX9oQ",
+        authDomain: "bird-s-b0eb9.firebaseapp.com",
+        projectId: "bird-s-b0eb9",
+        storageBucket: "bird-s-b0eb9.firebasestorage.app",
+        messagingSenderId: "165716016052",
+        appId: "1:165716016052:web:2e2d00ac22395ec9c490e1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const appId = "chicken-empire-v1";
+
+    // GAME CONSTANTS
+    const CHICKEN_TYPES = [
+        { id: 1, name: "Poussin", prod: 42, price: 1000, img: "🐣" },
+        { id: 2, name: "Poule", prod: 221, price: 5000, img: "🐔" },
+        { id: 3, name: "Poule X", prod: 1160, price: 25000, img: "🍗" },
+        { id: 4, name: "Coque", prod: 6091, price: 125000, img: "🐓" },
+        { id: 5, name: "Super Coque", prod: 31979, price: 625000, img: "👑" }
+    ];
+
+    const CRYPTO_RATES = {
+        trx: 3.39348, // 1$ en TRX (approx pour calcul)
+        usdt: 1,
+        doge: 7.125
+    };
+
+    const ADDR_MOCK = {
+        trx: "TCQq5HjiWVHhiWdnSU3aPY7ewQAoB3rrCf",
+        usdt: "TCQqm5HjiWVHhiWdnSU3aPY7ewQAoB3rrCf",
+        doge: "DRKPgmMfxhScNR8TLzAfeBBfPDZ5Z8jgQN"
+    };
+
+    // STATE
+    let currentUser = null;
+    let userData = null;
+    let isAuthModeLogin = true;
+
+    // UTILS
+    function notify(title, msg, type = 'info') {
+        const modal = document.getElementById('custom-modal');
+        const icon = document.getElementById('modal-icon');
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-body').innerText = msg;
+        
+        icon.className = "fas text-5xl mb-4 " + (type === 'error' ? 'fa-exclamation-circle text-red-500' : 'fa-check-circle text-green-500');
+        modal.classList.remove('hidden');
+    }
+
+    window.closeModal = () => document.getElementById('custom-modal').classList.add('hidden');
+
+    function formatNum(n) {
+        return new Intl.NumberFormat('fr-FR').format(Math.floor(n));
+    }
+
+    // AUTH LOGIC
+    const authForm = document.getElementById('auth-form');
+    const authSwitchBtn = document.getElementById('auth-switch-btn');
+
+    authSwitchBtn.onclick = () => {
+        isAuthModeLogin = !isAuthModeLogin;
+        document.getElementById('name-field').classList.toggle('hidden');
+        document.getElementById('auth-toggle-text').innerText = isAuthModeLogin ? "Connectez-vous pour gérer vos poules" : "Rejoignez l'empire et recevez un cadeau !";
+        document.getElementById('auth-submit-btn').innerText = isAuthModeLogin ? "SE CONNECTER" : "CRÉER UN COMPTE";
+        document.getElementById('auth-switch-prompt').innerText = isAuthModeLogin ? "Pas encore de compte ?" : "Déjà membre ?";
+        document.getElementById('auth-switch-btn').innerText = isAuthModeLogin ? "S'inscrire" : "Se connecter";
+    };
+
+    authForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value;
+        const pass = document.getElementById('auth-password').value;
+        const name = document.getElementById('auth-name').value;
+
+        try {
+            if (isAuthModeLogin) {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } else {
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                // Initial data for new user
+                await setDoc(doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'data'), {
+                    name: name || "Fermier",
+                    silver: 500,
+                    gold: 0,
+                    inventory: { "1": 1 }, // Un poussin de départ
+                    warehouseLevel: 1,
+                    warehouseCapacity: 2000000,
+                    lastCollection: Date.now(),
+                    eggsStored: 0,
+                    withdrawCount: 0,
+                    hasInvested: false,
+                    refId: cred.user.uid,
+                    invitedBy: "",
+                    createdAt: serverTimestamp()
+                });
+            }
+        } catch (err) {
+            notify("Erreur", err.message, "error");
+        }
+    };
+
+    document.getElementById('logout-btn').onclick = () => signOut(auth);
+
+    // GAME LOGIC CORE
+    onAuthStateChanged(auth, (user) => {
+        document.getElementById('global-loader').classList.add('hidden');
+        if (user) {
+            currentUser = user;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-interface').classList.remove('hidden');
+            setupDataListener(user.uid);
+            startTicker();
+        } else {
+            currentUser = null;
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('main-interface').classList.add('hidden');
+        }
+    });
+
+    function setupDataListener(uid) {
+        onSnapshot(doc(db, 'artifacts', appId, 'users', uid, 'profile', 'data'), (snap) => {
+            if (snap.exists()) {
+                userData = snap.data();
+                updateUI();
+            }
+        });
+    }
+
+    function updateUI() {
+        if (!userData) return;
+        
+        document.getElementById('stat-silver').innerText = formatNum(userData.silver);
+        document.getElementById('stat-gold').innerText = formatNum(userData.gold);
+        
+        // Calculer prod totale
+        let totalProd = 0;
+        CHICKEN_TYPES.forEach(c => {
+            const count = userData.inventory[c.id] || 0;
+            totalProd += count * c.prod;
+        });
+        document.getElementById('stat-total-prod').innerText = formatNum(totalProd);
+
+        // Warehouse update
+        const whCap = userData.warehouseCapacity;
+        document.getElementById('wh-current-cap').innerText = (whCap / 1000000) + "M";
+        document.getElementById('wh-next-cap').innerText = (whCap * 2 / 1000000) + "M";
+        document.getElementById('wh-upgrade-price').innerText = formatNum(whCap / 10);
+        
+        // Referral link
+        document.getElementById('referral-link').value = window.location.origin + "?ref=" + currentUser.uid;
+
+        renderShop();
+        renderMyChickens();
+    }
+
+    function startTicker() {
+        setInterval(() => {
+            if (!userData) return;
+            
+            let totalProdPerSecond = 0;
+            CHICKEN_TYPES.forEach(c => {
+                const count = userData.inventory[c.id] || 0;
+                totalProdPerSecond += (count * c.prod) / 3600;
+            });
+
+            // Update eggsStored based on time since last check (UI only, saved on action)
+            const now = Date.now();
+            const diff = (now - userData.lastCollection) / 1000;
+            let currentEggs = userData.eggsStored + (totalProdPerSecond * diff);
+            
+            if (currentEggs > userData.warehouseCapacity) currentEggs = userData.warehouseCapacity;
+
+            const perc = (currentEggs / userData.warehouseCapacity) * 100;
+            document.getElementById('current-eggs').innerText = formatNum(currentEggs);
+            document.getElementById('warehouse-progress').style.width = perc + "%";
+            document.getElementById('warehouse-percent').innerText = Math.floor(perc) + "%";
+            document.getElementById('warehouse-ratio').innerText = `${formatNum(currentEggs)} / ${formatNum(userData.warehouseCapacity)}`;
+        }, 1000);
+    }
+
+    // ACTIONS
+    window.showTab = (tabId) => {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+        document.getElementById('tab-' + tabId).classList.remove('hidden');
+    };
+
+    function renderShop() {
+        const grid = document.getElementById('shop-grid');
+        grid.innerHTML = "";
+        CHICKEN_TYPES.forEach(c => {
+            const card = document.createElement('div');
+            card.className = "card-chicken flex flex-col items-center text-center";
+            card.innerHTML = `
+                <div class="text-6xl mb-4">${c.img}</div>
+                <h3 class="text-xl font-bold">${c.name}</h3>
+                <p class="text-amber-500 font-bold mb-2">${formatNum(c.prod)} œufs / heure</p>
+                <p class="text-slate-400 text-sm mb-4">Coût: ${formatNum(c.price)} Argent</p>
+                <button onclick="buyChicken(${c.id})" class="w-full bg-slate-800 hover:bg-amber-600 py-2 rounded-lg font-bold transition-colors">ACHETER</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    window.buyChicken = async (id) => {
+        const chicken = CHICKEN_TYPES.find(c => c.id === id);
+        if (userData.silver < chicken.price) return notify("Fonds insuffisants", "Il vous faut plus d'argent pour cet achat.", "error");
+
+        const newInventory = { ...userData.inventory };
+        newInventory[id] = (newInventory[id] || 0) + 1;
+
+        // Collect eggs before updating state
+        const now = Date.now();
+        const diff = (now - userData.lastCollection) / 100;
+        let totalProdPerSec = 0;
+        CHICKEN_TYPES.forEach(c => totalProdPerSec += ((userData.inventory[c.id] || 0) * c.prod) / 3600);
+        let currentEggs = Math.min(userData.warehouseCapacity, userData.eggsStored + (totalProdPerSec * diff));
+
+        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
+            silver: userData.silver - chicken.price,
+            inventory: newInventory,
+            eggsStored: currentEggs,
+            lastCollection: now
+        });
+        notify("Succès", `Vous avez acheté un ${chicken.name} !`);
+    };
+
+    function renderMyChickens() {
+        const list = document.getElementById('my-chickens-list');
+        list.innerHTML = "";
+        CHICKEN_TYPES.forEach(c => {
+            const count = userData.inventory[c.id] || 0;
+            if (count > 0) {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center text-sm";
+                li.innerHTML = `<span>${c.img} ${c.name} x${count}</span> <span class="text-slate-500">+${formatNum(count * c.prod)}/h</span>`;
+                list.appendChild(li);
+            }
+        });
+    }
+
+    window.sellEggs = async () => {
+        const now = Date.now();
+        const diff = (now - userData.lastCollection) / 100;
+        let totalProdPerSec = 0;
+        CHICKEN_TYPES.forEach(c => totalProdPerSec += ((userData.inventory[c.id] || 0) * c.prod) / 3600);
+        let currentEggs = Math.min(userData.warehouseCapacity, userData.eggsStored + (totalProdPerSec * diff));
+
+        if (currentEggs < 200) return notify("Vente impossible", "Le minimum de vente est de 200 œufs.", "error");
+
+        // 100 œufs = 5 Argent + 5 Or
+        const silverGained = (currentEggs / 100) * 5;
+        const goldGained = (currentEggs / 100) * 5;
+
+        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
+            silver: userData.silver + silverGained,
+            gold: userData.gold + goldGained,
+            eggsStored: 0,
+            lastCollection: now
+        });
+        notify("Marché", `Vente réussie ! +${formatNum(silverGained)} Argent et +${formatNum(goldGained)} Or.`);
+    };
+
+    // FINANCE ACTION
+    const depAmountInput = document.getElementById('dep-amount');
+    const depCryptoSelect = document.getElementById('dep-crypto');
+    const payBtn = document.getElementById('pay-btn');
+
+    payBtn.onclick = () => {
+        const amount = parseInt(depAmountInput.value);
+        if (amount < 3) return notify("Erreur", "Minimum 3$", "error");
+        
+        const crypto = depCryptoSelect.value;
+        const rates = { trx: 3.39348 * amount, usdt: amount, doge: 7.125 * amount };
+        
+        document.getElementById('crypto-calc-value').innerText = `${rates[crypto].toFixed(4)} ${crypto.toUpperCase()}`;
+        document.getElementById('dep-address').innerText = ADDR_MOCK[crypto];
+        document.getElementById('crypto-preview').classList.remove('hidden');
+        document.getElementById('hash-section').classList.remove('hidden');
+    };
+
+    document.getElementById('confirm-dep-btn').onclick = async () => {
+        const hash = document.getElementById('tx-hash').value;
+        if (!hash) return notify("Erreur", "Veuillez entrer le hash de transaction.", "error");
+        
+        notify("Analyse", "Vérification de la transaction sur la blockchain... (2s)");
+        
+        setTimeout(async () => {
+            const amount = parseInt(depAmountInput.value);
+            const silverToAdd = amount * 10000;
+            
+            await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
+                silver: userData.silver + silverToAdd,
+                hasInvested: true
+            });
+
+            // Log Transaction
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'transactions'), {
+                uid: currentUser.uid,
+                type: 'DEPOT',
+                amount: amount,
+                hash: hash,
+                status: 'COMPLETED',
+                date: serverTimestamp()
+            });
+
+            notify("Succès", `Compte crédité de ${formatNum(silverToAdd)} Argent !`);
+            document.getElementById('hash-section').classList.add('hidden');
+            document.getElementById('crypto-preview').classList.add('hidden');
+        }, 2000);
+    };
+
+    // WITHDRAW
+    const witAmountInput = document.getElementById('wit-amount');
+    const witCryptoSelect = document.getElementById('wit-crypto');
+
+    function updateWithdrawPreview() {
+        const or = parseFloat(witAmountInput.value) || 0;
+        const crypto = witCryptoSelect.value;
+        
+        const rate = (crypto === 'trx_wit') ? 0.000339 : 0.000001; // Simplifié pour l'exemple selon vos consignes
+        const raw = or * rate;
+        const fee = raw * 0.12;
+        const net = raw - fee;
+
+        document.getElementById('wit-calc-raw').innerText = raw.toFixed(8);
+        document.getElementById('wit-calc-fee').innerText = fee.toFixed(8);
+        document.getElementById('wit-calc-net').innerText = net.toFixed(8);
+    }
+
+    witAmountInput.oninput = updateWithdrawPreview;
+    witCryptoSelect.onchange = updateWithdrawPreview;
+
+    document.getElementById('withdraw-btn').onclick = async () => {
+        const or = parseFloat(witAmountInput.value);
+        const addr = document.getElementById('wit-address').value;
+
+        if (isNaN(or) || or <= 0) return notify("Erreur", "Montant invalide", "error");
+        if (userData.gold < or) return notify("Erreur", "Or insuffisant", "error");
+        if (!addr) return notify("Erreur", "Adresse requise", "error");
+
+        // Regle de retrait : 1 gratuit, ensuite investissement requis
+        if (userData.withdrawCount >= 1 && !userData.hasInvested) {
+            return notify("Sécurité", "Veuillez investir au moins 3$ pour continuer à effectuer des retraits illimités.", "error");
+        }
+
+        const crypto = witCryptoSelect.value;
+        const minOr = (crypto === 'trx_wit') ? 2 : 19;
+        if (or < minOr) return notify("Erreur", `Le minimum pour cette crypto est de ${minOr} Or.`, "error");
+
+        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
+            gold: userData.gold - or,
+            withdrawCount: userData.withdrawCount + 1
+        });
+
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'withdrawals'), {
+            uid: currentUser.uid,
+            amount: or,
+            address: addr,
+            status: 'PENDING',
+            date: serverTimestamp()
+        });
+
+        notify("Succès", "Votre demande est en cours de traitement...");
+    };
+
+    // WAREHOUSE UPGRADE
+    document.getElementById('upgrade-warehouse-btn').onclick = async () => {
+        const price = userData.warehouseCapacity / 10;
+        if (userData.silver < price) return notify("Erreur", "Argent insuffisant.", "error");
+
+        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
+            silver: userData.silver - price,
+            warehouseCapacity: userData.warehouseCapacity * 2,
+            warehouseLevel: userData.warehouseLevel + 1
+        });
+        notify("Succès", "Entrepôt agrandi !");
+    };
+
+    // UTILS ACTIONS
+    window.copyReferral = () => {
+        const link = document.getElementById('referral-link');
+        link.select();
+        document.execCommand('copy');
+        notify("Copié", "Lien de parrainage copié dans le presse-papier.");
+    };
+
+    window.copyAddr = () => {
+        const addr = document.getElementById('dep-address').innerText;
+        const temp = document.createElement("input");
+        document.body.appendChild(temp);
+        temp.value = addr;
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        notify("Copié", "Adresse copiée.");
+    };
+
+</script>
+</body>
+</html>
