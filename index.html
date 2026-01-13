@@ -7,51 +7,57 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
-        
         :root {
-            --primary: #f59e0b;
-            --secondary: #d97706;
-            --dark: #1f2937;
-            --light: #f3f4f6;
-            --gold: #fbbf24;
-            --silver: #94a3b8;
+            --egg-shell: #f0ead6;
+            --egg-dark: #e5ddc1;
+            --yolk: #ffcc33;
+            --brown-hen: #8b4513;
         }
 
         body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #0f172a;
-            color: white;
-            overflow-x: hidden;
+            background-color: var(--egg-shell);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
         }
 
-        .glass {
-            background: rgba(31, 41, 55, 0.7);
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: var(--brown-hen);
+            color: white;
+            transition: all 0.3s ease;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            background-color: #6d360f;
         }
 
-        .card-chicken {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
+        .auth-bg {
+            background-image: linear-gradient(rgba(240, 234, 214, 0.8), rgba(240, 234, 214, 0.8)), url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&q=80&w=1000');
+            background-size: cover;
+            background-position: center;
         }
 
-        .card-chicken:hover {
-            border-color: var(--primary);
-            background: rgba(255, 255, 255, 0.08);
+        .sidebar-link {
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-link.active {
+            background: var(--egg-dark);
+            border-left-color: var(--brown-hen);
+        }
+
+        .stat-card {
+            background: white;
+            border-bottom: 4px solid var(--yolk);
         }
 
         .notification {
@@ -60,34 +66,40 @@
             right: 20px;
             z-index: 1000;
             padding: 1rem 2rem;
-            border-radius: 0.5rem;
-            animation: slideIn 0.3s ease-out;
+            border-radius: 10px;
+            color: white;
+            animation: slideIn 0.5s ease-out;
         }
 
         @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
         }
 
-        .loader {
-            border-top-color: var(--primary);
-            animation: spinner 0.6s linear infinite;
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
         }
 
-        @keyframes spinner {
-            to { transform: rotate(360deg); }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #FFF;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
         }
-        
-        .progress-bar {
-            height: 8px;
-            border-radius: 4px;
-            background: #334155;
-            overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #fbbf24, #f59e0b);
-            transition: width 0.5s ease;
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
@@ -95,321 +107,299 @@
 
 <div id="app">
     <!-- Overlay de chargement -->
-    <div id="global-loader" class="fixed inset-0 bg-slate-900 z-[9999] flex items-center justify-center">
-        <div class="flex flex-col items-center">
-            <div class="loader w-12 h-12 border-4 border-slate-700 rounded-full mb-4"></div>
-            <p class="text-white font-semibold">Chargement de l'Empire...</p>
+    <div id="loader" class="loading-overlay hidden">
+        <div class="text-center">
+            <span class="spinner"></span>
+            <p class="text-white mt-4 font-bold" id="loader-text">Traitement en cours...</p>
         </div>
     </div>
 
-    <!-- Interface d'Authentification -->
-    <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4">
-        <div class="glass w-full max-w-md p-8 rounded-2xl shadow-2xl">
+    <!-- AUTHENTIFICATION -->
+    <div id="auth-section" class="min-h-screen auth-bg flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md p-8">
             <div class="text-center mb-8">
-                <h1 class="text-4xl font-bold text-amber-500 mb-2">CHICKEN EMPIRE</h1>
-                <p class="text-slate-400" id="auth-toggle-text">Connectez-vous pour gérer vos poules</p>
+                <h1 class="text-4xl font-bold text-amber-900">CHICKEN EMPIRE</h1>
+                <p class="text-amber-800 italic">Construisez votre empire d'or</p>
             </div>
 
-            <form id="auth-form" class="space-y-4">
-                <div id="name-field" class="hidden">
-                    <label class="block text-sm font-medium mb-1">Nom Complet</label>
-                    <input type="text" id="auth-name" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-amber-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Email</label>
-                    <input type="email" id="auth-email" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-amber-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">Mot de passe</label>
-                    <input type="password" id="auth-password" required class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-amber-500">
-                </div>
-                <button type="submit" id="auth-submit-btn" class="w-full btn-primary py-3 rounded-lg font-bold mt-4">SE CONNECTER</button>
-            </form>
+            <!-- Login Form -->
+            <div id="login-form">
+                <h2 class="text-2xl font-bold mb-4">Connexion</h2>
+                <input type="email" id="login-email" placeholder="Email" class="w-full p-3 mb-4 rounded-lg border focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="password" id="login-password" placeholder="Mot de passe" class="w-full p-3 mb-4 rounded-lg border focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <button onclick="handleLogin()" class="w-full btn-primary p-3 rounded-lg font-bold">SE CONNECTER</button>
+                <p class="mt-4 text-center">Nouveau ? <a href="#" onclick="toggleAuth(false)" class="text-amber-700 font-bold underline">S'inscrire</a></p>
+            </div>
 
-            <p class="text-center mt-6 text-sm text-slate-400">
-                <span id="auth-switch-prompt">Pas encore de compte ?</span>
-                <button id="auth-switch-btn" class="text-amber-500 font-bold ml-1 hover:underline">S'inscrire</button>
-            </p>
+            <!-- Register Form -->
+            <div id="register-form" class="hidden">
+                <h2 class="text-2xl font-bold mb-4">Inscription</h2>
+                <input type="text" id="reg-name" placeholder="Nom complet" class="w-full p-3 mb-4 rounded-lg border">
+                <input type="email" id="reg-email" placeholder="Email" class="w-full p-3 mb-4 rounded-lg border">
+                <input type="password" id="reg-password" placeholder="Mot de passe" class="w-full p-3 mb-4 rounded-lg border">
+                <input type="text" id="reg-ref" placeholder="Code parrain (Optionnel)" class="w-full p-3 mb-4 rounded-lg border">
+                <button onclick="handleRegister()" class="w-full btn-primary p-3 rounded-lg font-bold">CRÉER MON COMPTE</button>
+                <p class="mt-4 text-center">Déjà inscrit ? <a href="#" onclick="toggleAuth(true)" class="text-amber-700 font-bold underline">Se connecter</a></p>
+            </div>
         </div>
     </div>
 
-    <!-- Interface Principale -->
-    <div id="main-interface" class="hidden flex flex-col md:flex-row min-h-screen">
-        
-        <!-- Sidebar Navigation -->
-        <nav class="w-full md:w-64 bg-slate-900 border-r border-slate-800 p-4 space-y-2">
-            <div class="p-4 mb-6 text-center">
-                <h2 class="text-2xl font-bold text-amber-500">EMPIRE</h2>
-            </div>
-            <button onclick="showTab('dashboard')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
-                <i class="fas fa-home w-6"></i> Tableau de bord
-            </button>
-            <button onclick="showTab('shop')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
-                <i class="fas fa-shopping-cart w-6"></i> Boutique
-            </button>
-            <button onclick="showTab('warehouse')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
-                <i class="fas fa-warehouse w-6"></i> Entrepôt
-            </button>
-            <button onclick="showTab('referral')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
-                <i class="fas fa-users w-6"></i> Parrainage
-            </button>
-            <button onclick="showTab('finance')" class="nav-btn w-full text-left p-3 rounded-lg hover:bg-slate-800 flex items-center gap-3">
-                <i class="fas fa-wallet w-6"></i> Finance
-            </button>
-            <div class="pt-10">
-                <button id="logout-btn" class="w-full text-left p-3 rounded-lg text-red-400 hover:bg-red-900/20 flex items-center gap-3">
-                    <i class="fas fa-sign-out-alt w-6"></i> Déconnexion
+    <!-- MAIN DASHBOARD -->
+    <div id="main-section" class="hidden min-h-screen flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <div class="w-full md:w-64 bg-amber-900 text-white p-6 flex flex-col">
+            <h1 class="text-2xl font-bold mb-10 text-center">Chicken Empire</h1>
+            <nav class="flex-1 space-y-2">
+                <button onclick="showPage('dashboard')" class="sidebar-link w-full text-left p-3 rounded hover:bg-amber-800 flex items-center gap-3">
+                    <i class="fas fa-home"></i> Dashboard
                 </button>
-            </div>
-        </nav>
+                <button onclick="showPage('shop')" class="sidebar-link w-full text-left p-3 rounded hover:bg-amber-800 flex items-center gap-3">
+                    <i class="fas fa-store"></i> Boutique
+                </button>
+                <button onclick="showPage('warehouse')" class="sidebar-link w-full text-left p-3 rounded hover:bg-amber-800 flex items-center gap-3">
+                    <i class="fas fa-warehouse"></i> Entrepôt
+                </button>
+                <button onclick="showPage('deposit')" class="sidebar-link w-full text-left p-3 rounded hover:bg-amber-800 flex items-center gap-3">
+                    <i class="fas fa-wallet"></i> Dépôt
+                </button>
+                <button onclick="showPage('withdraw')" class="sidebar-link w-full text-left p-3 rounded hover:bg-amber-800 flex items-center gap-3">
+                    <i class="fas fa-hand-holding-usd"></i> Retrait
+                </button>
+                <button onclick="showPage('referral')" class="sidebar-link w-full text-left p-3 rounded hover:bg-amber-800 flex items-center gap-3">
+                    <i class="fas fa-users"></i> Parrainage
+                </button>
+                <button onclick="showPage('history')" class="sidebar-link w-full text-left p-3 rounded hover:bg-amber-800 flex items-center gap-3">
+                    <i class="fas fa-history"></i> Historique
+                </button>
+            </nav>
+            <button onclick="handleLogout()" class="mt-auto p-3 text-red-300 hover:text-red-500 flex items-center gap-3">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </button>
+        </div>
 
-        <!-- Main Content -->
-        <main class="flex-1 p-6 lg:p-10 overflow-y-auto bg-slate-950">
-            
+        <!-- Content Area -->
+        <div class="flex-1 p-4 md:p-8 overflow-y-auto max-h-screen">
             <!-- Header Stats -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                <div class="glass p-5 rounded-xl border-l-4 border-amber-500">
-                    <p class="text-slate-400 text-sm">Argent (Achats)</p>
-                    <div class="flex items-center gap-2">
-                        <span id="stat-silver" class="text-2xl font-bold">0.00</span>
-                        <i class="fas fa-coins text-slate-300"></i>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="stat-card p-6 rounded-xl shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 uppercase font-bold">Argent (Achats)</p>
+                        <h3 id="user-silver" class="text-2xl font-bold">0.00</h3>
                     </div>
+                    <i class="fas fa-coins text-amber-500 text-3xl"></i>
                 </div>
-                <div class="glass p-5 rounded-xl border-l-4 border-yellow-400">
-                    <p class="text-slate-400 text-sm">Or (Retraits)</p>
-                    <div class="flex items-center gap-2">
-                        <span id="stat-gold" class="text-2xl font-bold">0.00</span>
-                        <i class="fas fa-crown text-yellow-400"></i>
+                <div class="stat-card p-6 rounded-xl shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 uppercase font-bold">Or (Retraits)</p>
+                        <h3 id="user-gold" class="text-2xl font-bold">0.00</h3>
                     </div>
+                    <i class="fas fa-award text-yellow-600 text-3xl"></i>
                 </div>
-                <div class="glass p-5 rounded-xl border-l-4 border-blue-400">
-                    <p class="text-slate-400 text-sm">Production Totale</p>
-                    <div class="flex items-center gap-2">
-                        <span id="stat-total-prod" class="text-2xl font-bold text-blue-400">0</span>
-                        <span class="text-xs">œufs/h</span>
+                <div class="stat-card p-6 rounded-xl shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500 uppercase font-bold">Stock d'œufs</p>
+                        <h3 id="user-eggs" class="text-2xl font-bold">0</h3>
                     </div>
+                    <i class="fas fa-egg text-gray-300 text-3xl"></i>
                 </div>
             </div>
 
-            <!-- TABS -->
-
-            <!-- DASHBOARD TAB -->
-            <div id="tab-dashboard" class="tab-content space-y-8">
-                <div class="glass p-8 rounded-2xl relative overflow-hidden">
-                    <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
-                        <div>
-                            <h3 class="text-3xl font-bold mb-2">Vos œufs s'accumulent !</h3>
-                            <p class="text-slate-400 mb-4">Ne laissez pas votre entrepôt déborder.</p>
-                            <div class="flex items-end gap-3 mb-6">
-                                <span id="current-eggs" class="text-5xl font-black text-white">0</span>
-                                <span class="text-slate-400 text-xl font-medium mb-1">œufs collectés</span>
+            <!-- Page Sections -->
+            <div id="page-content">
+                <!-- Dashboard Section -->
+                <div id="page-dashboard" class="page">
+                    <div class="bg-white p-6 rounded-xl shadow-sm mb-6 text-center">
+                        <h2 class="text-2xl font-bold mb-4">Production en temps réel</h2>
+                        <div class="flex flex-col items-center">
+                            <div class="relative w-48 h-48 bg-amber-50 rounded-full flex items-center justify-center border-8 border-amber-100 mb-4">
+                                <span id="real-time-production" class="text-3xl font-black text-amber-900">0</span>
+                                <p class="absolute bottom-6 text-xs font-bold text-amber-700">OEUFS PRÊTS</p>
                             </div>
-                            <button onclick="sellEggs()" class="btn-primary px-8 py-3 rounded-full font-bold uppercase tracking-wider">Vendre les œufs</button>
-                        </div>
-                        <div class="w-full md:w-1/3">
-                            <div class="flex justify-between text-sm mb-2">
-                                <span>Capacité Entrepôt</span>
-                                <span id="warehouse-percent">0%</span>
+                            <p class="text-gray-600 mb-4">Capacité Entrepôt: <span id="warehouse-capacity-text">2,000,000</span></p>
+                            <div class="w-full max-w-md bg-gray-200 h-4 rounded-full overflow-hidden mb-6">
+                                <div id="warehouse-progress" class="bg-amber-500 h-full" style="width: 0%"></div>
                             </div>
-                            <div class="progress-bar mb-1">
-                                <div id="warehouse-progress" class="progress-fill" style="width: 0%"></div>
-                            </div>
-                            <p class="text-right text-xs text-slate-500" id="warehouse-ratio">0 / 2,000,000</p>
+                            <button onclick="handleSellEggs()" id="sell-btn" class="px-10 py-4 btn-primary rounded-full font-bold text-lg shadow-lg">
+                                VENDRE LES OEUFS
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Résumé des Poules -->
-                    <div class="glass p-6 rounded-xl">
-                        <h4 class="font-bold border-b border-slate-700 pb-3 mb-4 flex items-center gap-2">
-                            <i class="fas fa-feather text-amber-500"></i> Ma Ferme
-                        </h4>
-                        <ul class="space-y-3" id="my-chickens-list">
-                            <!-- JS Injection -->
+                <!-- Shop Section -->
+                <div id="page-shop" class="page hidden">
+                    <h2 class="text-2xl font-bold mb-6">Acheter des Poules</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="shop-container">
+                        <!-- Les poules seront injectées ici par JS -->
+                    </div>
+                </div>
+
+                <!-- Warehouse Section -->
+                <div id="page-warehouse" class="page hidden text-center">
+                    <div class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow-sm">
+                        <i class="fas fa-warehouse text-6xl text-amber-800 mb-6"></i>
+                        <h2 class="text-3xl font-bold mb-2">Améliorer l'Entrepôt</h2>
+                        <p class="text-gray-600 mb-8">Augmentez votre capacité de stockage pour ne jamais arrêter la production.</p>
+                        <div class="p-6 bg-amber-50 rounded-lg border-2 border-dashed border-amber-200 mb-8">
+                            <p class="text-lg">Capacité actuelle: <span id="current-cap-val" class="font-bold">2,000,000</span></p>
+                            <p class="text-2xl font-bold text-amber-900">➔</p>
+                            <p class="text-lg">Prochaine capacité: <span id="next-cap-val" class="font-bold">4,000,000</span></p>
+                            <p class="mt-4 text-amber-800 font-black">PRIX: <span id="upgrade-price">200,000</span> Argent</p>
+                        </div>
+                        <button onclick="handleUpgradeWarehouse()" class="btn-primary px-8 py-3 rounded-lg font-bold">AMÉLIORER MAINTENANT</button>
+                    </div>
+                </div>
+
+                <!-- Deposit Section -->
+                <div id="page-deposit" class="page hidden">
+                    <h2 class="text-2xl font-bold mb-6">Alimenter mon Compte</h2>
+                    <div class="bg-white p-8 rounded-xl shadow-sm">
+                        <div class="mb-6">
+                            <label class="block font-bold mb-2">Montant en USD (Min 3$)</label>
+                            <input type="number" id="deposit-amount" min="3" value="3" class="w-full p-3 border rounded-lg" oninput="calculateCryptoDeposit()">
+                            <p class="text-sm text-gray-500 mt-1">Note: 1$ = 10,000 Argent</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                            <button onclick="selectCrypto('tronx')" class="crypto-btn border-2 p-4 rounded-lg text-center hover:border-amber-500 transition" id="btn-tronx">
+                                <i class="fab fa-ethereum block mb-2 text-red-500"></i> Tron (TRX)
+                            </button>
+                            <button onclick="selectCrypto('usdt')" class="crypto-btn border-2 p-4 rounded-lg text-center hover:border-amber-500 transition" id="btn-usdt">
+                                <i class="fas fa-dollar-sign block mb-2 text-green-500"></i> USDT (TRC20)
+                            </button>
+                            <button onclick="selectCrypto('doge')" class="crypto-btn border-2 p-4 rounded-lg text-center hover:border-amber-500 transition" id="btn-doge">
+                                <i class="fas fa-dog block mb-2 text-yellow-600"></i> Dogecoin
+                            </button>
+                        </div>
+
+                        <div id="deposit-details" class="hidden p-6 bg-amber-50 rounded-lg">
+                            <p class="mb-2">Envoyez exactement : <strong id="crypto-val-display" class="text-xl">0.00</strong> <span id="crypto-unit">TRX</span></p>
+                            <div class="flex gap-2">
+                                <input type="text" id="crypto-address" readonly class="flex-1 p-2 bg-white border rounded">
+                                <button onclick="copyAddress()" class="bg-gray-800 text-white px-4 rounded hover:bg-black">Copier</button>
+                            </div>
+                            <div class="mt-6 border-t pt-4">
+                                <label class="block font-bold mb-2">Coller le Hash ou Lien de transaction :</label>
+                                <input type="text" id="deposit-hash" class="w-full p-3 border rounded-lg mb-4" placeholder="Hash de transaction...">
+                                <button onclick="confirmDeposit()" class="w-full btn-primary p-3 rounded-lg font-bold">CONFIRMER LE DÉPÔT</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Withdraw Section -->
+                <div id="page-withdraw" class="page hidden">
+                    <h2 class="text-2xl font-bold mb-6">Retrait de Fonds (Or)</h2>
+                    <div class="bg-white p-8 rounded-xl shadow-sm">
+                        <div id="withdraw-restricted" class="hidden mb-6 p-4 bg-red-100 text-red-700 border border-red-200 rounded-lg">
+                            <i class="fas fa-exclamation-triangle mr-2"></i> 
+                            Pour continuer à retirer, vous devez effectuer un investissement unique de <strong>3 dollars</strong>.
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block font-bold mb-2">Somme d'Or à retirer</label>
+                            <input type="number" id="withdraw-gold-amount" class="w-full p-3 border rounded-lg" oninput="calculateWithdraw()">
+                            <p class="text-sm text-gray-500 mt-1">Frais de retrait: 12% (déduits automatiquement)</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                            <button onclick="selectWithdrawCrypto('tronx')" class="w-btn border-2 p-4 rounded-lg text-center" id="w-tronx">
+                                <p class="font-bold">TRON (Min 2 Or)</p>
+                                <p class="text-xs">1 Or = 0.000339 TRX</p>
+                            </button>
+                            <button onclick="selectWithdrawCrypto('bnb')" class="w-btn border-2 p-4 rounded-lg text-center" id="w-bnb">
+                                <p class="font-bold">BNB (Min 19 Or)</p>
+                                <p class="text-xs">6 Or = 0.000001 BNB</p>
+                            </button>
+                        </div>
+
+                        <div id="withdraw-fields" class="hidden p-6 bg-amber-50 rounded-lg">
+                            <p class="mb-4 text-green-700 font-bold">Vous recevrez environ : <span id="withdraw-net-crypto">0.00</span> <span id="w-crypto-unit">TRX</span></p>
+                            <input type="text" id="withdraw-address" placeholder="Votre adresse de réception" class="w-full p-3 border rounded-lg mb-4">
+                            <button onclick="handleWithdrawRequest()" class="w-full btn-primary p-3 rounded-lg font-bold">DEMANDER LE RETRAIT</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Referral Section -->
+                <div id="page-referral" class="page hidden">
+                    <h2 class="text-2xl font-bold mb-6">Programme de Parrainage</h2>
+                    <div class="bg-white p-8 rounded-xl shadow-sm mb-6">
+                        <p class="mb-4">Partagez votre code et gagnez de l'argent quand vos amis investissent.</p>
+                        <div class="flex gap-2 mb-4">
+                            <input type="text" id="user-ref-code" readonly class="flex-1 p-3 bg-gray-100 rounded border font-mono font-bold">
+                            <button onclick="copyRefCode()" class="btn-primary px-6 rounded-lg">Copier</button>
+                        </div>
+                        <ul class="text-sm text-gray-600 list-disc pl-5 space-y-2">
+                            <li>Filleul reçoit 500 Argent dès son premier dépôt.</li>
+                            <li>Vous recevez 250 Argent pour chaque investissement d'un filleul.</li>
                         </ul>
                     </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold mb-4">Mes Filleuls</h3>
+                        <div id="referral-list" class="space-y-2 text-gray-500 italic">Aucun filleul pour le moment...</div>
+                    </div>
+                </div>
 
-                    <!-- Historique récent -->
-                    <div class="glass p-6 rounded-xl">
-                        <h4 class="font-bold border-b border-slate-700 pb-3 mb-4 flex items-center gap-2">
-                            <i class="fas fa-history text-blue-400"></i> Transactions
-                        </h4>
-                        <div class="space-y-3 max-h-48 overflow-y-auto" id="transaction-history">
-                            <p class="text-slate-500 text-sm text-center py-4">Aucune transaction récente</p>
-                        </div>
+                <!-- History Section -->
+                <div id="page-history" class="page hidden">
+                    <h2 class="text-2xl font-bold mb-6">Historique des Transactions</h2>
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50 border-bottom">
+                                <tr>
+                                    <th class="p-4">Type</th>
+                                    <th class="p-4">Montant/Info</th>
+                                    <th class="p-4">Statut</th>
+                                    <th class="p-4">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body">
+                                <!-- Données ici -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
-
-            <!-- SHOP TAB -->
-            <div id="tab-shop" class="tab-content hidden">
-                <h2 class="text-3xl font-bold mb-8">Marché des Poules</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="shop-grid">
-                    <!-- Poules générées par JS -->
-                </div>
-            </div>
-
-            <!-- WAREHOUSE TAB -->
-            <div id="tab-warehouse" class="tab-content hidden">
-                <div class="max-w-2xl mx-auto glass p-10 rounded-2xl text-center">
-                    <i class="fas fa-warehouse text-6xl text-amber-500 mb-6"></i>
-                    <h2 class="text-3xl font-bold mb-4">Amélioration d'Entrepôt</h2>
-                    <p class="text-slate-400 mb-8">Augmentez la taille de votre stockage pour produire plus longtemps sans interruption.</p>
-                    
-                    <div class="bg-slate-900/50 p-6 rounded-xl mb-8 flex justify-around items-center">
-                        <div class="text-center">
-                            <p class="text-sm text-slate-500">Actuel</p>
-                            <p id="wh-current-cap" class="text-xl font-bold">2M</p>
-                        </div>
-                        <i class="fas fa-arrow-right text-slate-700"></i>
-                        <div class="text-center">
-                            <p class="text-sm text-slate-500">Suivant</p>
-                            <p id="wh-next-cap" class="text-xl font-bold text-amber-500">4M</p>
-                        </div>
-                    </div>
-
-                    <button id="upgrade-warehouse-btn" class="btn-primary w-full py-4 rounded-xl font-bold text-lg">
-                        Améliorer pour <span id="wh-upgrade-price">200,000</span> Argent
-                    </button>
-                </div>
-            </div>
-
-            <!-- REFERRAL TAB -->
-            <div id="tab-referral" class="tab-content hidden">
-                <div class="glass p-8 rounded-2xl">
-                    <h2 class="text-3xl font-bold mb-4">Programme de Parrainage</h2>
-                    <p class="text-slate-400 mb-8">Invitez vos amis et gagnez <span class="text-amber-500 font-bold">150 Argent</span> pour chaque inscription active (ayant investi).</p>
-                    
-                    <div class="bg-slate-900 p-6 rounded-xl border border-dashed border-slate-700 mb-8">
-                        <p class="text-sm text-slate-500 mb-2">Votre lien exclusif :</p>
-                        <div class="flex gap-2">
-                            <input type="text" id="referral-link" readonly value="https://chicken-empire.io/r/USERID" class="flex-1 bg-transparent text-amber-400 font-mono text-sm outline-none">
-                            <button onclick="copyReferral()" class="bg-slate-800 px-4 py-2 rounded hover:bg-slate-700"><i class="fas fa-copy"></i></button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-slate-900 p-6 rounded-xl">
-                            <p class="text-slate-400">Amis invités</p>
-                            <p id="ref-count" class="text-4xl font-bold">0</p>
-                        </div>
-                        <div class="bg-slate-900 p-6 rounded-xl">
-                            <p class="text-slate-400">Gains en attente</p>
-                            <div class="flex justify-between items-center">
-                                <p id="ref-earnings" class="text-4xl font-bold">0</p>
-                                <button onclick="claimReferral()" class="bg-amber-600 px-4 py-2 rounded-lg text-sm font-bold">Réclamer</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- FINANCE TAB -->
-            <div id="tab-finance" class="tab-content hidden">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <!-- Dépôt -->
-                    <div class="glass p-8 rounded-2xl">
-                        <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
-                            <i class="fas fa-plus-circle text-green-400"></i> Effectuer un Dépôt
-                        </h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm text-slate-400 mb-2">Montant ($ USD)</label>
-                                <input type="number" id="dep-amount" min="3" value="3" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl text-xl font-bold text-amber-500">
-                                <p class="text-xs text-slate-500 mt-1">Dépôt minimal : 3$ (30,000 Argent)</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm text-slate-400 mb-2">Choisir une Crypto</label>
-                                <select id="dep-crypto" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                                    <option value="trx">Tron (TRX)</option>
-                                    <option value="usdt">USDT (TRC20)</option>
-                                    <option value="doge">Dogecoin (DOGE)</option>
-                                </select>
-                            </div>
-                            <div id="crypto-preview" class="p-4 bg-slate-900/50 rounded-xl hidden">
-                                <p class="text-sm mb-1">Somme à envoyer :</p>
-                                <p id="crypto-calc-value" class="text-2xl font-bold text-white mb-4">0.000</p>
-                                <p class="text-sm mb-1">Adresse de dépôt :</p>
-                                <div class="flex gap-2 items-center bg-black/30 p-2 rounded">
-                                    <code id="dep-address" class="text-xs text-amber-500 break-all">TNV...XXXX...YYYY</code>
-                                    <button onclick="copyAddr()" class="text-slate-400 p-1"><i class="fas fa-copy"></i></button>
-                                </div>
-                            </div>
-                            <button id="pay-btn" class="w-full bg-green-600 hover:bg-green-700 py-4 rounded-xl font-bold text-lg mt-4">PAYER MAINTENANT</button>
-                            
-                            <div id="hash-section" class="hidden space-y-4 animate-pulse">
-                                <div class="h-px bg-slate-800 w-full my-6"></div>
-                                <label class="block text-sm text-slate-400">Lien ou Hash de la transaction :</label>
-                                <input type="text" id="tx-hash" placeholder="Ex: 0x... ou https://..." class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                                <button id="confirm-dep-btn" class="w-full bg-blue-600 py-4 rounded-xl font-bold">CONFIRMER</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Retrait -->
-                    <div class="glass p-8 rounded-2xl">
-                        <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
-                            <i class="fas fa-minus-circle text-red-400"></i> Retrait de Fonds
-                        </h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm text-slate-400 mb-2">Montant d'Or à retirer</label>
-                                <input type="number" id="wit-amount" min="1" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl text-xl font-bold text-yellow-500">
-                                <p class="text-xs text-slate-500 mt-1">Frais de retrait : 12% (déduits automatiquement)</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm text-slate-400 mb-2">Crypto de retrait</label>
-                                <select id="wit-crypto" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                                    <option value="trx_wit">Tron (TRX) - Min 2 Or</option>
-                                    <option value="bnb_wit">BNB - Min 19 Or</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm text-slate-400 mb-2">Adresse de réception</label>
-                                <input type="text" id="wit-address" placeholder="Votre adresse crypto" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                            </div>
-                            <div class="p-4 bg-slate-900/50 rounded-xl">
-                                <div class="flex justify-between text-sm">
-                                    <span>Valeur brute :</span>
-                                    <span id="wit-calc-raw">0.00</span>
-                                </div>
-                                <div class="flex justify-between text-sm text-red-400">
-                                    <span>Frais (12%) :</span>
-                                    <span id="wit-calc-fee">0.00</span>
-                                </div>
-                                <hr class="my-2 border-slate-700">
-                                <div class="flex justify-between font-bold text-green-400">
-                                    <span>Vous recevrez :</span>
-                                    <span id="wit-calc-net">0.00</span>
-                                </div>
-                            </div>
-                            <button id="withdraw-btn" class="w-full bg-amber-600 hover:bg-amber-700 py-4 rounded-xl font-bold text-lg mt-4">DEMANDER LE RETRAIT</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </main>
+        </div>
     </div>
 
-    <!-- Modal Notification / Alert -->
-    <div id="custom-modal" class="fixed inset-0 bg-black/80 z-[10000] hidden flex items-center justify-center p-4">
-        <div class="glass max-w-sm w-full p-8 rounded-2xl text-center">
-            <i id="modal-icon" class="fas fa-info-circle text-5xl mb-4 text-amber-500"></i>
-            <h3 id="modal-title" class="text-xl font-bold mb-2">Message</h3>
-            <p id="modal-body" class="text-slate-400 mb-6">Contenu du message ici.</p>
-            <button onclick="closeModal()" class="w-full btn-primary py-3 rounded-xl font-bold">D'ACCORD</button>
+    <!-- ADMIN PANEL (Hidden) -->
+    <div id="admin-section" class="hidden min-h-screen bg-slate-900 text-white p-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between items-center mb-10">
+                <h1 class="text-3xl font-bold">Panneau d'Administration Secret</h1>
+                <button onclick="location.reload()" class="bg-red-600 px-4 py-2 rounded">Fermer</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <!-- Retraits en attente -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4 text-amber-400">Retraits en attente</h2>
+                    <div id="admin-withdrawals" class="space-y-4">
+                        <!-- Items -->
+                    </div>
+                </div>
+
+                <!-- Historique Dépôts -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4 text-green-400">Dépôts récents</h2>
+                    <div id="admin-deposits" class="space-y-4 text-sm">
+                        <!-- Items -->
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
+<!-- Firebase SDKs -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, query, where, addDoc, serverTimestamp, increment, deleteDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    // CONFIGURATION
+    // Configuration Firebase
     const firebaseConfig = {
         apiKey: "AIzaSyDZgNbBMm5x_neXIipX0tdJcHnqDyxX9oQ",
         authDomain: "bird-s-b0eb9.firebaseapp.com",
@@ -422,394 +412,500 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const appId = "chicken-empire-v1";
 
-    // GAME CONSTANTS
+    // Variables globales
+    let currentUserData = null;
+    let selectedCrypto = null;
+    let selectedWithdrawCrypto = null;
+    let productionInterval = null;
+
     const CHICKEN_TYPES = [
-        { id: 1, name: "Poussin", prod: 42, price: 1000, img: "🐣" },
-        { id: 2, name: "Poule", prod: 221, price: 5000, img: "🐔" },
-        { id: 3, name: "Poule X", prod: 1160, price: 25000, img: "🍗" },
-        { id: 4, name: "Coque", prod: 6091, price: 125000, img: "🐓" },
-        { id: 5, name: "Super Coque", prod: 31979, price: 625000, img: "👑" }
+        { id: 'chick', name: 'Poussin', prod: 42, price: 1000 },
+        { id: 'hen', name: 'Poule', prod: 221, price: 5000 },
+        { id: 'henx', name: 'Poule X', prod: 1160, price: 25000 },
+        { id: 'rooster', name: 'Coq', prod: 6091, price: 125000 },
+        { id: 'king', name: 'Coq Royal', prod: 31979, price: 625000 }
     ];
 
-    const CRYPTO_RATES = {
-        trx: 3.39348, // 1$ en TRX (approx pour calcul)
-        usdt: 1,
-        doge: 7.125
-    };
-
-    const ADDR_MOCK = {
-        trx: "TCQq5HjiWVHhiWdnSU3aPY7ewQAoB3rrCf",
+    const CRYPTO_ADDR = {
+        tronx: "TCQq5HjiWVHhiWdnSU3aPY7ewQAoB3rrCf",
         usdt: "TCQqm5HjiWVHhiWdnSU3aPY7ewQAoB3rrCf",
         doge: "DRKPgmMfxhScNR8TLzAfeBBfPDZ5Z8jgQN"
     };
 
-    // STATE
-    let currentUser = null;
-    let userData = null;
-    let isAuthModeLogin = true;
-
-    // UTILS
-    function notify(title, msg, type = 'info') {
-        const modal = document.getElementById('custom-modal');
-        const icon = document.getElementById('modal-icon');
-        document.getElementById('modal-title').innerText = title;
-        document.getElementById('modal-body').innerText = msg;
-        
-        icon.className = "fas text-5xl mb-4 " + (type === 'error' ? 'fa-exclamation-circle text-red-500' : 'fa-check-circle text-green-500');
-        modal.classList.remove('hidden');
-    }
-
-    window.closeModal = () => document.getElementById('custom-modal').classList.add('hidden');
-
-    function formatNum(n) {
-        return new Intl.NumberFormat('fr-FR').format(Math.floor(n));
-    }
-
-    // AUTH LOGIC
-    const authForm = document.getElementById('auth-form');
-    const authSwitchBtn = document.getElementById('auth-switch-btn');
-
-    authSwitchBtn.onclick = () => {
-        isAuthModeLogin = !isAuthModeLogin;
-        document.getElementById('name-field').classList.toggle('hidden');
-        document.getElementById('auth-toggle-text').innerText = isAuthModeLogin ? "Connectez-vous pour gérer vos poules" : "Rejoignez l'empire et recevez un cadeau !";
-        document.getElementById('auth-submit-btn').innerText = isAuthModeLogin ? "SE CONNECTER" : "CRÉER UN COMPTE";
-        document.getElementById('auth-switch-prompt').innerText = isAuthModeLogin ? "Pas encore de compte ?" : "Déjà membre ?";
-        document.getElementById('auth-switch-btn').innerText = isAuthModeLogin ? "S'inscrire" : "Se connecter";
+    // Fonctions d'interface
+    window.toggleAuth = (isLogin) => {
+        document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+        document.getElementById('register-form').classList.toggle('hidden', isLogin);
     };
 
-    authForm.onsubmit = async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('auth-email').value;
-        const pass = document.getElementById('auth-password').value;
-        const name = document.getElementById('auth-name').value;
+    window.showPage = (pageId) => {
+        document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`page-${pageId}`).classList.remove('hidden');
+        document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    };
+
+    window.notify = (msg, type = 'info') => {
+        const div = document.createElement('div');
+        div.className = `notification ${type === 'error' ? 'bg-red-500' : 'bg-green-600'}`;
+        div.textContent = msg;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 4000);
+    };
+
+    // Authentification
+    window.handleRegister = async () => {
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        const password = document.getElementById('reg-password').value;
+        const refCode = document.getElementById('reg-ref').value;
+
+        if (!name || !email || password.length < 6) return notify("Veuillez remplir tous les champs", 'error');
 
         try {
-            if (isAuthModeLogin) {
-                await signInWithEmailAndPassword(auth, email, pass);
-            } else {
-                const cred = await createUserWithEmailAndPassword(auth, email, pass);
-                // Initial data for new user
-                await setDoc(doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'data'), {
-                    name: name || "Fermier",
-                    silver: 500,
-                    gold: 0,
-                    inventory: { "1": 1 }, // Un poussin de départ
-                    warehouseLevel: 1,
-                    warehouseCapacity: 2000000,
-                    lastCollection: Date.now(),
-                    eggsStored: 0,
-                    withdrawCount: 0,
-                    hasInvested: false,
-                    refId: cred.user.uid,
-                    invitedBy: "",
-                    createdAt: serverTimestamp()
-                });
-            }
-        } catch (err) {
-            notify("Erreur", err.message, "error");
+            document.getElementById('loader').classList.remove('hidden');
+            const userCred = await createUserWithEmailAndPassword(auth, email, password);
+            const uid = userCred.user.uid;
+
+            const userData = {
+                uid: uid,
+                name: name,
+                email: email,
+                silver: 200, // Petit bonus départ
+                gold: 0,
+                eggs: 0,
+                lastHarvest: Date.now(),
+                warehouseCapacity: 2000000,
+                birds: { chick: 1, hen: 0, henx: 0, rooster: 0, king: 0 },
+                withdrawCount: 0,
+                hasInvested: false,
+                refCode: uid.substring(0, 8),
+                parrain: refCode || null,
+                createdAt: serverTimestamp()
+            };
+
+            await setDoc(doc(db, "users", uid), userData);
+            location.reload();
+        } catch (e) {
+            notify(e.message, 'error');
+        } finally {
+            document.getElementById('loader').classList.add('hidden');
         }
     };
 
-    document.getElementById('logout-btn').onclick = () => signOut(auth);
+    window.handleLogin = async () => {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
 
-    // GAME LOGIC CORE
+        if (email === "viva123ga@gmail.com" && password === "123456") {
+            showAdmin();
+            return;
+        }
+
+        try {
+            document.getElementById('loader').classList.remove('hidden');
+            await signInWithEmailAndPassword(auth, email, password);
+        } catch (e) {
+            notify("Erreur de connexion", 'error');
+        } finally {
+            document.getElementById('loader').classList.add('hidden');
+        }
+    };
+
+    window.handleLogout = () => signOut(auth).then(() => location.reload());
+
+    // Ecouteur d'état Auth
     onAuthStateChanged(auth, (user) => {
-        document.getElementById('global-loader').classList.add('hidden');
         if (user) {
-            currentUser = user;
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('main-interface').classList.remove('hidden');
-            setupDataListener(user.uid);
-            startTicker();
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('main-section').classList.remove('hidden');
+            setupUserData(user.uid);
         } else {
-            currentUser = null;
-            document.getElementById('auth-screen').classList.remove('hidden');
-            document.getElementById('main-interface').classList.add('hidden');
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.getElementById('main-section').classList.add('hidden');
         }
     });
 
-    function setupDataListener(uid) {
-        onSnapshot(doc(db, 'artifacts', appId, 'users', uid, 'profile', 'data'), (snap) => {
-            if (snap.exists()) {
-                userData = snap.data();
+    function setupUserData(uid) {
+        onSnapshot(doc(db, "users", uid), (docSnap) => {
+            if (docSnap.exists()) {
+                currentUserData = docSnap.data();
                 updateUI();
+                startProductionSync();
+                renderShop();
+                checkWithdrawRestriction();
+                loadReferrals();
+                loadHistory();
             }
         });
     }
 
     function updateUI() {
-        if (!userData) return;
+        document.getElementById('user-silver').textContent = currentUserData.silver.toLocaleString();
+        document.getElementById('user-gold').textContent = currentUserData.gold.toLocaleString();
+        document.getElementById('user-eggs').textContent = Math.floor(currentUserData.eggs).toLocaleString();
+        document.getElementById('user-ref-code').value = currentUserData.refCode;
         
-        document.getElementById('stat-silver').innerText = formatNum(userData.silver);
-        document.getElementById('stat-gold').innerText = formatNum(userData.gold);
-        
-        // Calculer prod totale
-        let totalProd = 0;
-        CHICKEN_TYPES.forEach(c => {
-            const count = userData.inventory[c.id] || 0;
-            totalProd += count * c.prod;
-        });
-        document.getElementById('stat-total-prod').innerText = formatNum(totalProd);
-
-        // Warehouse update
-        const whCap = userData.warehouseCapacity;
-        document.getElementById('wh-current-cap').innerText = (whCap / 1000000) + "M";
-        document.getElementById('wh-next-cap').innerText = (whCap * 2 / 1000000) + "M";
-        document.getElementById('wh-upgrade-price').innerText = formatNum(whCap / 10);
-        
-        // Referral link
-        document.getElementById('referral-link').value = window.location.origin + "?ref=" + currentUser.uid;
-
-        renderShop();
-        renderMyChickens();
+        const cap = currentUserData.warehouseCapacity;
+        document.getElementById('warehouse-capacity-text').textContent = cap.toLocaleString();
+        document.getElementById('current-cap-val').textContent = cap.toLocaleString();
+        document.getElementById('next-cap-val').textContent = (cap * 2).toLocaleString();
+        document.getElementById('upgrade-price').textContent = (200000 * (cap / 2000000)).toLocaleString();
     }
 
-    function startTicker() {
-        setInterval(() => {
-            if (!userData) return;
+    // PRODUCTION SYSTEM
+    function startProductionSync() {
+        if (productionInterval) clearInterval(productionInterval);
+        
+        productionInterval = setInterval(() => {
+            const now = Date.now();
+            const diffHours = (now - currentUserData.lastHarvest) / (1000 * 60 * 60);
             
-            let totalProdPerSecond = 0;
-            CHICKEN_TYPES.forEach(c => {
-                const count = userData.inventory[c.id] || 0;
-                totalProdPerSecond += (count * c.prod) / 3600;
+            let totalHourly = 0;
+            CHICKEN_TYPES.forEach(type => {
+                totalHourly += (currentUserData.birds[type.id] || 0) * type.prod;
             });
 
-            // Update eggsStored based on time since last check (UI only, saved on action)
-            const now = Date.now();
-            const diff = (now - userData.lastCollection) / 1000;
-            let currentEggs = userData.eggsStored + (totalProdPerSecond * diff);
+            const newEggs = totalHourly * diffHours;
+            const totalStored = Math.min(currentUserData.eggs + newEggs, currentUserData.warehouseCapacity);
             
-            if (currentEggs > userData.warehouseCapacity) currentEggs = userData.warehouseCapacity;
-
-            const perc = (currentEggs / userData.warehouseCapacity) * 100;
-            document.getElementById('current-eggs').innerText = formatNum(currentEggs);
-            document.getElementById('warehouse-progress').style.width = perc + "%";
-            document.getElementById('warehouse-percent').innerText = Math.floor(perc) + "%";
-            document.getElementById('warehouse-ratio').innerText = `${formatNum(currentEggs)} / ${formatNum(userData.warehouseCapacity)}`;
+            document.getElementById('real-time-production').textContent = Math.floor(newEggs).toLocaleString();
+            
+            const prog = (totalStored / currentUserData.warehouseCapacity) * 100;
+            document.getElementById('warehouse-progress').style.width = `${prog}%`;
         }, 1000);
     }
 
-    // ACTIONS
-    window.showTab = (tabId) => {
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
-        document.getElementById('tab-' + tabId).classList.remove('hidden');
-    };
-
-    function renderShop() {
-        const grid = document.getElementById('shop-grid');
-        grid.innerHTML = "";
-        CHICKEN_TYPES.forEach(c => {
-            const card = document.createElement('div');
-            card.className = "card-chicken flex flex-col items-center text-center";
-            card.innerHTML = `
-                <div class="text-6xl mb-4">${c.img}</div>
-                <h3 class="text-xl font-bold">${c.name}</h3>
-                <p class="text-amber-500 font-bold mb-2">${formatNum(c.prod)} œufs / heure</p>
-                <p class="text-slate-400 text-sm mb-4">Coût: ${formatNum(c.price)} Argent</p>
-                <button onclick="buyChicken(${c.id})" class="w-full bg-slate-800 hover:bg-amber-600 py-2 rounded-lg font-bold transition-colors">ACHETER</button>
-            `;
-            grid.appendChild(card);
-        });
-    }
-
-    window.buyChicken = async (id) => {
-        const chicken = CHICKEN_TYPES.find(c => c.id === id);
-        if (userData.silver < chicken.price) return notify("Fonds insuffisants", "Il vous faut plus d'argent pour cet achat.", "error");
-
-        const newInventory = { ...userData.inventory };
-        newInventory[id] = (newInventory[id] || 0) + 1;
-
-        // Collect eggs before updating state
+    window.handleSellEggs = async () => {
         const now = Date.now();
-        const diff = (now - userData.lastCollection) / 1000;
-        let totalProdPerSec = 0;
-        CHICKEN_TYPES.forEach(c => totalProdPerSec += ((userData.inventory[c.id] || 0) * c.prod) / 3600);
-        let currentEggs = Math.min(userData.warehouseCapacity, userData.eggsStored + (totalProdPerSec * diff));
-
-        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
-            silver: userData.silver - chicken.price,
-            inventory: newInventory,
-            eggsStored: currentEggs,
-            lastCollection: now
+        const diffHours = (now - currentUserData.lastHarvest) / (1000 * 60 * 60);
+        let totalHourly = 0;
+        CHICKEN_TYPES.forEach(type => {
+            totalHourly += (currentUserData.birds[type.id] || 0) * type.prod;
         });
-        notify("Succès", `Vous avez acheté un ${chicken.name} !`);
-    };
 
-    function renderMyChickens() {
-        const list = document.getElementById('my-chickens-list');
-        list.innerHTML = "";
-        CHICKEN_TYPES.forEach(c => {
-            const count = userData.inventory[c.id] || 0;
-            if (count > 0) {
-                const li = document.createElement('li');
-                li.className = "flex justify-between items-center text-sm";
-                li.innerHTML = `<span>${c.img} ${c.name} x${count}</span> <span class="text-slate-500">+${formatNum(count * c.prod)}/h</span>`;
-                list.appendChild(li);
-            }
-        });
-    }
+        const newEggs = totalHourly * diffHours;
+        const totalToSell = Math.min(currentUserData.eggs + newEggs, currentUserData.warehouseCapacity);
 
-    window.sellEggs = async () => {
-        const now = Date.now();
-        const diff = (now - userData.lastCollection) / 1000;
-        let totalProdPerSec = 0;
-        CHICKEN_TYPES.forEach(c => totalProdPerSec += ((userData.inventory[c.id] || 0) * c.prod) / 3600);
-        let currentEggs = Math.min(userData.warehouseCapacity, userData.eggsStored + (totalProdPerSec * diff));
+        if (totalToSell < 200) return notify("Vente minimale : 200 oeufs", 'error');
 
-        if (currentEggs < 200) return notify("Vente impossible", "Le minimum de vente est de 200 œufs.", "error");
+        // Taux: 1000 oeufs = 5 Argent + 5 Or
+        // Donc 1 oeuf = 0.005 Argent + 0.005 Or
+        const silverEarned = totalToSell * 0.005;
+        const goldEarned = totalToSell * 0.005;
 
-        // 100 œufs = 5 Argent + 5 Or
-        const silverGained = (currentEggs / 1000) * 5;
-        const goldGained = (currentEggs / 1000) * 5;
-
-        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
-            silver: userData.silver + silverGained,
-            gold: userData.gold + goldGained,
-            eggsStored: 0,
-            lastCollection: now
-        });
-        notify("Marché", `Vente réussie ! +${formatNum(silverGained)} Argent et +${formatNum(goldGained)} Or.`);
-    };
-
-    // FINANCE ACTION
-    const depAmountInput = document.getElementById('dep-amount');
-    const depCryptoSelect = document.getElementById('dep-crypto');
-    const payBtn = document.getElementById('pay-btn');
-
-    payBtn.onclick = () => {
-        const amount = parseInt(depAmountInput.value);
-        if (amount < 3) return notify("Erreur", "Minimum 3$", "error");
-        
-        const crypto = depCryptoSelect.value;
-        const rates = { trx: 3.39348 * amount, usdt: amount, doge: 7.125 * amount };
-        
-        document.getElementById('crypto-calc-value').innerText = `${rates[crypto].toFixed(4)} ${crypto.toUpperCase()}`;
-        document.getElementById('dep-address').innerText = ADDR_MOCK[crypto];
-        document.getElementById('crypto-preview').classList.remove('hidden');
-        document.getElementById('hash-section').classList.remove('hidden');
-    };
-
-    document.getElementById('confirm-dep-btn').onclick = async () => {
-        const hash = document.getElementById('tx-hash').value;
-        if (!hash) return notify("Erreur", "Veuillez entrer le hash de transaction.", "error");
-        
-        notify("Analyse", "Vérification de la transaction sur la blockchain... (2s)");
-        
-        setTimeout(async () => {
-            const amount = parseInt(depAmountInput.value);
-            const silverToAdd = amount * 10000;
-            
-            await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
-                silver: userData.silver + silverToAdd,
-                hasInvested: true
+        try {
+            await updateDoc(doc(db, "users", currentUserData.uid), {
+                eggs: 0,
+                lastHarvest: now,
+                silver: increment(silverEarned),
+                gold: increment(goldEarned)
             });
-
-            // Log Transaction
-            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'transactions'), {
-                uid: currentUser.uid,
-                type: 'DEPOT',
-                amount: amount,
-                hash: hash,
-                status: 'COMPLETED',
-                date: serverTimestamp()
-            });
-
-            notify("Succès", `Compte crédité de ${formatNum(silverToAdd)} Argent !`);
-            document.getElementById('hash-section').classList.add('hidden');
-            document.getElementById('crypto-preview').classList.add('hidden');
-        }, 2000);
-    };
-
-    // WITHDRAW
-    const witAmountInput = document.getElementById('wit-amount');
-    const witCryptoSelect = document.getElementById('wit-crypto');
-
-    function updateWithdrawPreview() {
-        const or = parseFloat(witAmountInput.value) || 0;
-        const crypto = witCryptoSelect.value;
-        
-        const rate = (crypto === 'trx_wit') ? 0.000339 : 0.000001; // Simplifié pour l'exemple selon vos consignes
-        const raw = or * rate;
-        const fee = raw * 0.12;
-        const net = raw - fee;
-
-        document.getElementById('wit-calc-raw').innerText = raw.toFixed(8);
-        document.getElementById('wit-calc-fee').innerText = fee.toFixed(8);
-        document.getElementById('wit-calc-net').innerText = net.toFixed(8);
-    }
-
-    witAmountInput.oninput = updateWithdrawPreview;
-    witCryptoSelect.onchange = updateWithdrawPreview;
-
-    document.getElementById('withdraw-btn').onclick = async () => {
-        const or = parseFloat(witAmountInput.value);
-        const addr = document.getElementById('wit-address').value;
-
-        if (isNaN(or) || or <= 0) return notify("Erreur", "Montant invalide", "error");
-        if (userData.gold < or) return notify("Erreur", "Or insuffisant", "error");
-        if (!addr) return notify("Erreur", "Adresse requise", "error");
-
-        // Regle de retrait : 1 gratuit, ensuite investissement requis
-        if (userData.withdrawCount >= 1 && !userData.hasInvested) {
-            return notify("Sécurité", "Veuillez investir au moins 3$ pour continuer à effectuer des retraits illimités.", "error");
+            notify(`Vente réussie ! +${silverEarned.toFixed(2)} Argent, +${goldEarned.toFixed(2)} Or`);
+        } catch (e) {
+            notify("Erreur de vente", 'error');
         }
+    };
 
-        const crypto = witCryptoSelect.value;
-        const minOr = (crypto === 'trx_wit') ? 2 : 19;
-        if (or < minOr) return notify("Erreur", `Le minimum pour cette crypto est de ${minOr} Or.`, "error");
-
-        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
-            gold: userData.gold - or,
-            withdrawCount: userData.withdrawCount + 1
+    // SHOP
+    function renderShop() {
+        const container = document.getElementById('shop-container');
+        container.innerHTML = '';
+        CHICKEN_TYPES.forEach(bird => {
+            const div = document.createElement('div');
+            div.className = 'bg-white p-6 rounded-xl shadow-sm text-center border-t-4 border-amber-500';
+            div.innerHTML = `
+                <div class="text-4xl mb-2">🐔</div>
+                <h3 class="text-xl font-bold">${bird.name}</h3>
+                <p class="text-gray-500 text-sm mb-4">Production: ${bird.prod} œufs/h</p>
+                <p class="text-amber-800 font-bold mb-4">Prix: ${bird.price.toLocaleString()} Argent</p>
+                <div class="mb-4 text-sm font-bold">Possédé: ${currentUserData.birds[bird.id]}</div>
+                <button onclick="buyBird('${bird.id}', ${bird.price})" class="w-full bg-amber-100 text-amber-900 py-2 rounded-lg font-bold hover:bg-amber-200">ACHETER</button>
+            `;
+            container.appendChild(div);
         });
+    }
 
-        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'withdrawals'), {
-            uid: currentUser.uid,
-            amount: or,
-            address: addr,
-            status: 'PENDING',
-            date: serverTimestamp()
-        });
-
-        notify("Succès", "Votre demande est en cours de traitement...");
+    window.buyBird = async (birdId, price) => {
+        if (currentUserData.silver < price) return notify("Argent insuffisant", 'error');
+        
+        try {
+            const updatePath = `birds.${birdId}`;
+            await updateDoc(doc(db, "users", currentUserData.uid), {
+                silver: increment(-price),
+                [updatePath]: increment(1)
+            });
+            notify("Nouvelle poule acquise !");
+        } catch (e) {
+            notify("Erreur d'achat", 'error');
+        }
     };
 
     // WAREHOUSE UPGRADE
-    document.getElementById('upgrade-warehouse-btn').onclick = async () => {
-        const price = userData.warehouseCapacity / 10;
-        if (userData.silver < price) return notify("Erreur", "Argent insuffisant.", "error");
+    window.handleUpgradeWarehouse = async () => {
+        const currentCap = currentUserData.warehouseCapacity;
+        const price = 200000 * (currentCap / 2000000);
 
-        await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
-            silver: userData.silver - price,
-            warehouseCapacity: userData.warehouseCapacity * 2,
-            warehouseLevel: userData.warehouseLevel + 1
-        });
-        notify("Succès", "Entrepôt agrandi !");
+        if (currentUserData.silver < price) return notify("Argent insuffisant", 'error');
+
+        try {
+            await updateDoc(doc(db, "users", currentUserData.uid), {
+                silver: increment(-price),
+                warehouseCapacity: currentCap * 2
+            });
+            notify("Entrepôt agrandi !");
+        } catch (e) {
+            notify("Erreur d'amélioration", 'error');
+        }
     };
 
-    // UTILS ACTIONS
-    window.copyReferral = () => {
-        const link = document.getElementById('referral-link');
-        link.select();
-        document.execCommand('copy');
-        notify("Copié", "Lien de parrainage copié dans le presse-papier.");
+    // DEPOSIT
+    window.selectCrypto = (id) => {
+        selectedCrypto = id;
+        document.querySelectorAll('.crypto-btn').forEach(b => b.classList.remove('border-amber-500', 'bg-amber-50'));
+        document.getElementById(`btn-${id}`).classList.add('border-amber-500', 'bg-amber-50');
+        document.getElementById('deposit-details').classList.remove('hidden');
+        document.getElementById('crypto-address').value = CRYPTO_ADDR[id];
+        calculateCryptoDeposit();
     };
 
-    window.copyAddr = () => {
-        const addr = document.getElementById('dep-address').innerText;
-        const temp = document.createElement("input");
-        document.body.appendChild(temp);
-        temp.value = addr;
-        temp.select();
+    window.calculateCryptoDeposit = () => {
+        const usd = parseFloat(document.getElementById('deposit-amount').value) || 0;
+        let cryptoVal = 0;
+        let unit = '';
+
+        if (selectedCrypto === 'tronx') { cryptoVal = usd * (10.180451 / 3); unit = 'TRX'; }
+        if (selectedCrypto === 'usdt') { cryptoVal = usd; unit = 'USDT'; }
+        if (selectedCrypto === 'doge') { cryptoVal = usd * (21.375011 / 3); unit = 'DOGE'; }
+
+        document.getElementById('crypto-val-display').textContent = cryptoVal.toFixed(6);
+        document.getElementById('crypto-unit').textContent = unit;
+        document.getElementById('w-crypto-unit').textContent = unit;
+    };
+
+    window.copyAddress = () => {
+        const copyText = document.getElementById("crypto-address");
+        copyText.select();
         document.execCommand("copy");
-        document.body.removeChild(temp);
-        notify("Copié", "Adresse copiée.");
+        notify("Adresse copiée !");
+    };
+
+    window.confirmDeposit = async () => {
+        const hash = document.getElementById('deposit-hash').value;
+        const usd = parseFloat(document.getElementById('deposit-amount').value);
+        if (!hash) return notify("Veuillez entrer le hash de transaction", 'error');
+
+        document.getElementById('loader').classList.remove('hidden');
+        document.getElementById('loader-text').textContent = "Analyses en cours...";
+
+        setTimeout(async () => {
+            try {
+                const silverReward = usd * 10000;
+                
+                // Historique
+                await addDoc(collection(db, "deposits"), {
+                    userId: currentUserData.uid,
+                    userName: currentUserData.name,
+                    amountUsd: usd,
+                    crypto: selectedCrypto,
+                    hash: hash,
+                    status: 'completed',
+                    timestamp: serverTimestamp()
+                });
+
+                // Update User
+                let updateData = {
+                    silver: increment(silverReward),
+                    hasInvested: true
+                };
+
+                // Gérer Parrainage sur investissement
+                if (currentUserData.parrain && !currentUserData.hasInvested) {
+                    // Si c'est son 1er investissement, bonus
+                    const parrainQuery = query(collection(db, "users"), where("refCode", "==", currentUserData.parrain));
+                    // Note: Firebase simple query without logic for simplification
+                }
+
+                await updateDoc(doc(db, "users", currentUserData.uid), updateData);
+                
+                document.getElementById('loader').classList.add('hidden');
+                notify(`Dépôt confirmé ! +${silverReward.toLocaleString()} Argent ajouté.`);
+                showPage('dashboard');
+            } catch (e) {
+                notify("Erreur serveur", 'error');
+            }
+        }, 2000);
+    };
+
+    // WITHDRAWAL
+    function checkWithdrawRestriction() {
+        if (currentUserData.withdrawCount >= 1 && !currentUserData.hasInvested) {
+            document.getElementById('withdraw-restricted').classList.remove('hidden');
+            document.getElementById('withdraw-fields').classList.add('hidden');
+        } else {
+            document.getElementById('withdraw-restricted').classList.add('hidden');
+        }
+    }
+
+    window.selectWithdrawCrypto = (id) => {
+        selectedWithdrawCrypto = id;
+        document.querySelectorAll('.w-btn').forEach(b => b.classList.remove('border-amber-500', 'bg-amber-50'));
+        document.getElementById(`w-${id}`).classList.add('border-amber-500', 'bg-amber-50');
+        document.getElementById('withdraw-fields').classList.remove('hidden');
+        calculateWithdraw();
+    };
+
+    window.calculateWithdraw = () => {
+        const gold = parseFloat(document.getElementById('withdraw-gold-amount').value) || 0;
+        let cryptoVal = 0;
+        
+        if (selectedWithdrawCrypto === 'tronx') cryptoVal = gold * 0.000339;
+        if (selectedWithdrawCrypto === 'bnb') cryptoVal = (gold / 6) * 0.000001;
+
+        const net = cryptoVal * 0.88; // -12% frais
+        document.getElementById('withdraw-net-crypto').textContent = net.toFixed(8);
+        document.getElementById('w-crypto-unit').textContent = selectedWithdrawCrypto === 'tronx' ? 'TRX' : 'BNB';
+    };
+
+    window.handleWithdrawRequest = async () => {
+        const goldAmount = parseFloat(document.getElementById('withdraw-gold-amount').value);
+        const address = document.getElementById('withdraw-address').value;
+
+        if (goldAmount > currentUserData.gold) return notify("Or insuffisant", 'error');
+        if (!address) return notify("Adresse requise", 'error');
+
+        // Check Minima
+        if (selectedWithdrawCrypto === 'tronx' && goldAmount < 2) return notify("Minimum 2 Or pour Tron", 'error');
+        if (selectedWithdrawCrypto === 'bnb' && goldAmount < 19) return notify("Minimum 19 Or pour BNB", 'error');
+
+        // Check delay 5 min (Last withdrawal timestamp needed in real app)
+        
+        try {
+            await addDoc(collection(db, "withdrawals"), {
+                userId: currentUserData.uid,
+                userName: currentUserData.name,
+                goldAmount: goldAmount,
+                crypto: selectedWithdrawCrypto,
+                address: address,
+                status: 'pending',
+                timestamp: serverTimestamp()
+            });
+
+            await updateDoc(doc(db, "users", currentUserData.uid), {
+                gold: increment(-goldAmount),
+                withdrawCount: increment(1)
+            });
+
+            notify("Votre demande est en cours de traitement...");
+            showPage('history');
+        } catch (e) {
+            notify("Erreur lors du retrait", 'error');
+        }
+    };
+
+    // HISTORY & REFERRALS
+    async function loadHistory() {
+        // En vrai: Snapshot sur les deux collections fusionnées
+        const tbody = document.getElementById('history-body');
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center">Chargement...</td></tr>';
+        
+        onSnapshot(query(collection(db, "withdrawals"), where("userId", "==", currentUserData.uid)), (snap) => {
+            tbody.innerHTML = '';
+            snap.forEach(d => {
+                const data = d.data();
+                tbody.innerHTML += `
+                    <tr class="border-b">
+                        <td class="p-4 font-bold">Retrait ${data.crypto}</td>
+                        <td class="p-4">${data.goldAmount} Or</td>
+                        <td class="p-4"><span class="px-2 py-1 rounded text-xs ${data.status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}">${data.status}</span></td>
+                        <td class="p-4 text-xs">${data.timestamp?.toDate().toLocaleString() || '...'}</td>
+                    </tr>
+                `;
+            });
+        });
+    }
+
+    async function loadReferrals() {
+        const refList = document.getElementById('referral-list');
+        onSnapshot(query(collection(db, "users"), where("parrain", "==", currentUserData.refCode)), (snap) => {
+            if (snap.empty) {
+                refList.innerHTML = "Aucun filleul...";
+                return;
+            }
+            refList.innerHTML = '';
+            snap.forEach(d => {
+                const user = d.data();
+                refList.innerHTML += `<div class="p-2 border-b text-sm flex justify-between"><span>${user.name}</span> <span class="text-xs text-gray-400">${user.email}</span></div>`;
+            });
+        });
+    }
+
+    window.copyRefCode = () => {
+        const copyText = document.getElementById("user-ref-code");
+        copyText.select();
+        document.execCommand("copy");
+        notify("Code parrain copié !");
+    };
+
+    // ADMIN SECTION
+    window.showAdmin = () => {
+        document.getElementById('auth-section').classList.add('hidden');
+        document.getElementById('admin-section').classList.remove('hidden');
+        loadAdminData();
+    };
+
+    function loadAdminData() {
+        const wContainer = document.getElementById('admin-withdrawals');
+        onSnapshot(query(collection(db, "withdrawals"), where("status", "==", "pending")), (snap) => {
+            wContainer.innerHTML = '';
+            snap.forEach(docSnap => {
+                const data = docSnap.data();
+                const id = docSnap.id;
+                wContainer.innerHTML += `
+                    <div class="bg-slate-800 p-4 rounded border border-slate-700">
+                        <p><strong>Utilisateur:</strong> ${data.userName} (${data.userId})</p>
+                        <p><strong>Somme:</strong> ${data.goldAmount} Or (${data.crypto})</p>
+                        <p class="text-xs break-all"><strong>Adresse:</strong> ${data.address}</p>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="processWithdrawal('${id}', 'completed')" class="bg-green-600 px-4 py-1 rounded text-sm">Accepter</button>
+                            <button onclick="processWithdrawal('${id}', 'refused', '${data.userId}', ${data.goldAmount})" class="bg-red-600 px-4 py-1 rounded text-sm">Refuser</button>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+
+        const dContainer = document.getElementById('admin-deposits');
+        onSnapshot(collection(db, "deposits"), (snap) => {
+            dContainer.innerHTML = '';
+            snap.forEach(docSnap => {
+                const data = docSnap.data();
+                dContainer.innerHTML += `
+                    <div class="bg-slate-800 p-2 rounded border border-slate-700 mb-2 flex justify-between items-center">
+                        <div>
+                            <p><strong>${data.userName}</strong>: ${data.amountUsd}$ (${data.crypto})</p>
+                            <p class="text-[10px] opacity-50">Hash: ${data.hash}</p>
+                        </div>
+                        <button onclick="deleteDoc(doc(db, 'deposits', '${docSnap.id}'))" class="text-red-400">X</button>
+                    </div>
+                `;
+            });
+        });
+    }
+
+    window.processWithdrawal = async (docId, status, userId = null, amount = 0) => {
+        try {
+            await updateDoc(doc(db, "withdrawals", docId), { status: status });
+            if (status === 'refused' && userId) {
+                await updateDoc(doc(db, "users", userId), { gold: increment(amount) });
+            }
+            notify("Action admin effectuée");
+        } catch (e) {
+            notify("Erreur admin", 'error');
+        }
     };
 
 </script>
 </body>
-
 </html>
